@@ -283,15 +283,17 @@ cd backend && npm test
 cd frontend && npm test
 ```
 
-### Postman API Collection
+### Postman API Collections
 
-A complete, pre-configured Postman collection is included in [`docs/postman/MilestonePay_MemberB_API.postman_collection.json`](./docs/postman/MilestonePay_MemberB_API.postman_collection.json).
+Pre-configured Postman collections are included in [`docs/postman/`](./docs/postman/):
 
+1. **Complete Application APIs**: [`docs/postman/MilestonePay_MemberB_API.postman_collection.json`](./docs/postman/MilestonePay_MemberB_API.postman_collection.json) (Auth, Projects, Milestones, Submissions, AI endpoints).
+2. **PayPal Sandbox APIs**: [`docs/postman/MilestonePay_PayPal.postman_collection.json`](./docs/postman/MilestonePay_PayPal.postman_collection.json) (Order creation, authorization, milestone capture, voiding).
+
+**How to use:**
 1. Open **Postman** and click **Import**.
-2. Select `docs/postman/MilestonePay_MemberB_API.postman_collection.json`.
-3. Set your collection variables:
-   - `baseUrl`: `http://localhost:5001`
-   - `clientToken`: JWT token returned from `POST /api/auth/login`
+2. Select either JSON file from `docs/postman/`.
+3. Set your collection variables (`baseUrl`: `http://localhost:5001`, `clientToken`: JWT token from login).
 
 ---
 
