@@ -1,36 +1,100 @@
 # MilestonePay
 
-**AI-Powered Milestone-Based Payment Platform**
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20.0-green.svg)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-19.0-61DAFB.svg)](https://react.dev/)
+[![Express](https://img.shields.io/badge/Express-5.3-black.svg)](https://expressjs.com/)
+[![PayPal SDK](https://img.shields.io/badge/PayPal%20SDK-v2.5.0-003087.svg)](https://developer.paypal.com/)
+[![LangGraph.js](https://img.shields.io/badge/AI-LangGraph.js%20%2B%20Groq-orange.svg)](https://langchain-ai.github.io/langgraphjs/)
+[![MongoDB](https://img.shields.io/badge/Database-MongoDB%20Atlas-47A248.svg)](https://www.mongodb.com/atlas)
 
-A hackathon project that connects freelancers and clients through milestone-based PayPal payments, with AI-powered project planning and submission evaluation.
+> **AI-Powered Milestone Escrow & Payment Platform**  
+> Resolving the trust gap between freelancers and clients through automated milestone breakdown, PayPal fund authorization, and multi-modal AI deliverable evaluation.
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [How It Works](#how-it-works)
+- [System Architecture](#system-architecture)
+- [Technology Stack](#technology-stack)
+- [Repository Structure](#repository-structure)
+- [Quickstart & Local Setup](#quickstart--local-setup)
+  - [Prerequisites](#prerequisites)
+  - [Backend Setup](#1-backend-setup)
+  - [Database Seeding](#2-database-seeding-optional-but-recommended)
+  - [Frontend Setup](#3-frontend-setup)
+- [Environment Configuration & Security](#environment-configuration--security)
+- [Demo Test Accounts](#demo-test-accounts)
+- [Testing & Postman Guide](#testing--postman-guide)
+- [Documentation Index](#documentation-index)
+- [Team & Roles](#team--roles)
+- [License](#license)
 
 ---
 
 ## Overview
 
-MilestonePay solves the trust gap between freelancers and clients:
+MilestonePay solves the traditional freelance payment dilemma:
+- **Clients** hesitate to prepay full budgets upfront for unverified work.
+- **Freelancers** fear doing weeks of work without guaranteed escrowed funds.
 
-- **Clients** authorize the full project payment upfront via PayPal, without it being immediately charged
-- **Freelancers** submit work per milestone and receive payment only after client approval
-- **AI** breaks projects into milestones and evaluates submissions against predefined criteria
-- **PayPal** holds funds via authorization and releases them per milestone via capture
+**MilestonePay bridges this trust gap:**
+1. **Upfront Authorization Escrow**: The client authorizes the full project budget upfront via PayPal. Funds are held—not immediately captured.
+2. **AI-Assisted Milestone Generation**: LangGraph.js breaks project briefs into realistic, sequential milestones with strict acceptance criteria and cent-exact budget allocations.
+3. **Multi-Modal AI Deliverable Evaluation**: Freelancers submit deliverables (GitHub repository commits, documents, and screenshots). An AI evaluator audits the work against acceptance criteria and produces an objective compliance score before client review.
+4. **Conditional Milestone Capture**: Once a milestone is accepted, the backend captures that specific milestone's exact amount from the PayPal authorization.
+
+---
+
+## How It Works
+
+```
+ ┌────────────────┐          ┌──────────────────────┐          ┌────────────────┐
+ │     CLIENT     │          │    LANGGRAPH.JS AI   │          │   FREELANCER   │
+ └───────┬────────┘          └──────────┬───────────┘          └───────┬────────┘
+         │                                  │                                  │
+         │ 1. Create Project                │                                  │
+         │─────────────────────────────────>│                                  │
+         │                                  │ 2. Propose Milestones & Budgets  │
+         │<─────────────────────────────────│                                  │
+         │                                                                     │
+         │ 3. Authorize Escrow via PayPal                                      │
+         │ (Total Budget Held in Sandbox)                                      │
+         │                                                                     │
+         │                                  4. Work on Milestone               │
+         │                                  │<─────────────────────────────────│
+         │                                  │                                  │
+         │                                  │ 5. Submit GitHub Repo/Screenshots│
+         │                                  │<─────────────────────────────────│
+         │                                  │                                  │
+         │                                  │ 6. Automated Code & Doc Audit    │
+         │ 7. Review AI Evaluation Report   │                                  │
+         │<─────────────────────────────────│                                  │
+         │                                                                     │
+         │ 8. Approve Milestone                                                │
+         │────────────────────────────────────────────────────────────────────>│
+         │                                                                     │
+         │ 9. PayPal Captures Funds for Approved Milestone                     │
+         │════════════════════════════════════════════════════════════════════>│
+```
 
 ---
 
 ## Technology Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React 19, Vite 8, React Router v7 |
-| UI | Lucide React, Inline styles |
-| PayPal (Frontend) | @paypal/react-paypal-js v10 (SDK v6 API) |
-| HTTP Client | Axios |
-| Backend | Node.js, Express 5, ES Modules |
-| Database | MongoDB Atlas, Mongoose |
-| PayPal (Backend) | @paypal/paypal-server-sdk v2.5.0 |
-| Security | Helmet, express-rate-limit, CORS |
-| Logging | Morgan |
-| AI | LangGraph.js (`@langchain/langgraph`), Groq (`@langchain/groq`), Zod |
+| Layer | Technologies |
+|---|---|
+| **Frontend** | React 19, Vite 8, React Router v7, Lucide Icons |
+| **Styling** | Custom responsive UI styling & components |
+| **HTTP Client** | Axios (configured with automated JWT Bearer interceptor) |
+| **Backend** | Node.js (ESM), Express 5.3 |
+| **Database** | MongoDB Atlas, Mongoose ODM |
+| **Payment Gateway** | PayPal Server SDK v2.5.0 (`@paypal/paypal-server-sdk`), React PayPal JS v10 |
+| **AI Agents** | LangGraph.js (`@langchain/langgraph`), Groq LLM (`@langchain/groq`), Zod v4 |
+| **Security** | Helmet HTTP headers, CORS origin protection, JWT authentication, Express Rate Limit |
+| **Testing** | Node test runner (`node --test`), Assert |
 
 ---
 
@@ -41,105 +105,148 @@ MilestonePay/
 ├── backend/
 │   ├── src/
 │   │   ├── ai/
-│   │   │   ├── graphs/                   # LangGraph workflows (generator, evaluator, assistant)
-│   │   │   ├── tools/                    # GitHub REST API, SSRF guard & vision inspector
-│   │   │   ├── utils/                    # Deterministic budget & deadline reconciliation
-│   │   │   ├── llmClient.js              # Groq ChatGroq & structured-output helper
-│   │   │   └── schemas.js                # Zod structured output schemas
+│   │   │   ├── graphs/                 # LangGraph workflows (generator, evaluator, assistant)
+│   │   │   ├── tools/                  # GitHub API inspector, SSRF guard & vision inspector
+│   │   │   ├── utils/                  # Deterministic cent-exact budget & deadline scheduling
+│   │   │   ├── llmClient.js            # Groq ChatGroq & structured output helper
+│   │   │   └── schemas.js              # Zod structured validation schemas
 │   │   ├── config/
-│   │   │   ├── db.js                     # MongoDB connection
-│   │   │   └── paypalClient.js           # PayPal SDK client (lazy init)
-│   │   ├── controllers/                  # Express route handlers (auth, projects, AI, PayPal...)
-│   │   ├── models/                       # Mongoose schemas (User, Project, Milestone, AIEvaluation...)
-│   │   ├── routes/                       # Express routers (/api/auth, /api/ai, /api/paypal...)
-│   │   ├── services/
-│   │   │   ├── paypalService.js          # PayPal business logic
-│   │   │   └── paypalWebhookService.js   # Webhook verification & handlers
-│   │   └── server.js                     # Express app entry point
-│   ├── tests/
-│   │   └── ai.test.js                    # Backend LangGraph, GitHub inspector & controller tests
-│   ├── .env                              # Private (gitignored)
-│   ├── .env.example                      # Template
+│   │   │   ├── db.js                   # MongoDB connection client
+│   │   │   └── paypalClient.js         # PayPal SDK client
+│   │   ├── controllers/                # Auth, AI, Project, Milestone, Payment controllers
+│   │   ├── middleware/                 # JWT verification & role authorization
+│   │   ├── models/                     # Mongoose models (User, Project, Milestone, Payment, AIEvaluation)
+│   │   ├── routes/                     # Express API routers
+│   │   ├── scripts/                    # Database seeder (seed.js)
+│   │   ├── services/                   # PayPal business logic & webhook verification
+│   │   └── server.js                   # Application entry point
+│   ├── tests/                          # Backend unit & LangGraph test suites
+│   ├── .env.example                    # Template environment file
 │   └── package.json
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── api/                          # Axios client and REST API modules
-│   │   ├── components/                   # Dashboard, milestone, submission, payment & AI components
-│   │   ├── pages/                        # Role dashboards, project views & checkout pages
-│   │   ├── services/
-│   │   │   └── aiService.js              # Real LangGraph AI API client
-│   │   ├── App.jsx                       # Router and routes
-│   │   ├── main.jsx                      # React entry point
-│   │   └── index.css
-│   ├── tests/
-│   │   └── frontend.test.js              # Frontend utility and aiService tests
-│   ├── .env                              # Private (gitignored)
-│   ├── .env.example                      # Template
+│   │   ├── api/                        # Axios REST API modules
+│   │   ├── components/                 # UI components (dashboards, modals, AI panels, payments)
+│   │   ├── context/                    # Auth and Toast notification contexts
+│   │   ├── hooks/                      # Custom hooks (useAuth, useToast)
+│   │   ├── pages/                      # Client and Freelancer dashboards, project pages, auth
+│   │   ├── services/                   # Frontend AI client
+│   │   ├── App.jsx                     # Route definitions
+│   │   └── main.jsx                    # Vite React entry point
+│   ├── tests/                          # Frontend utility tests
+│   ├── .env.example                    # Template environment file
 │   └── package.json
 │
-├── README.md
-├── PAYPAL_SETUP.md                       # PayPal configuration guide
-├── PAYPAL_API.md                         # API endpoint documentation
-├── PAYPAL_FLOW.md                        # Complete payment flow documentation
-├── BACKEND_API.md                        # Member B & D complete API & schemas documentation
-├── FRONTEND_API.md                       # Member C frontend architecture & AI integration guide
-├── AI_ARCHITECTURE.md                    # Member D LangGraph.js agents & setup guide
-└── MilestonePay_MemberB_API.postman_collection.json
+├── docs/                               # Detailed technical documentation
+│   ├── postman/                        # Postman API test collection
+│   ├── PAYPAL_SETUP.md                 # Complete PayPal sandbox setup guide
+│   ├── PAYPAL_API.md                   # PayPal REST endpoints reference
+│   ├── PAYPAL_FLOW.md                  # Authorize & capture lifecycle guide
+│   ├── BACKEND_API.md                  # Comprehensive backend API documentation
+│   ├── FRONTEND_API.md                 # Frontend architecture & integration guide
+│   └── AI_ARCHITECTURE.md              # LangGraph multi-agent specifications
+│
+├── render.yaml                         # Render deployment blueprint
+├── LICENSE                             # MIT License
+└── README.md
 ```
 
 ---
 
-## Installation
+## Quickstart & Local Setup
 
 ### Prerequisites
 
-- Node.js 18+
-- MongoDB Atlas account
-- PayPal Developer account with Sandbox app
+- **Node.js** >= 20.0.0
+- **MongoDB** (Local instance or MongoDB Atlas URI)
+- **PayPal Developer Account** ([developer.paypal.com](https://developer.paypal.com))
+- **Groq API Key** ([console.groq.com](https://console.groq.com))
 
-### Backend Setup
+---
+
+### 1. Backend Setup
 
 ```bash
 cd backend
+
+# Install dependencies
 npm install
+
+# Create your local environment file
 cp .env.example .env
-# Fill in .env with your credentials
-npm run dev
+
+# Open .env and add your MongoDB, PayPal Sandbox, and Groq credentials
+# (See Environment Configuration section below)
 ```
 
-### Frontend Setup
+### 2. Database Seeding (Recommended)
+
+Populate your database with sample client and freelancer accounts, test projects, and milestones:
 
 ```bash
-cd frontend
-npm install
-cp .env.example .env
-# Fill in VITE_PAYPAL_CLIENT_ID
+npm run seed
+```
+
+### 3. Start Backend Server
+
+```bash
 npm run dev
+# Backend runs at http://localhost:5001
 ```
 
 ---
 
-## Environment Configuration
+### 4. Frontend Setup
+
+In a new terminal window:
+
+```bash
+cd frontend
+
+# Install dependencies
+npm install
+
+# Create your local environment file
+cp .env.example .env
+
+# Set your PayPal Sandbox Client ID in frontend/.env
+
+# Start development server
+npm run dev
+# Frontend runs at http://localhost:5173
+```
+
+---
+
+## Environment Configuration & Security
+
+> [!IMPORTANT]
+> **Security Notice**: Never commit `.env` files to version control. Both `backend/.env` and `frontend/.env` are ignored by Git. The values below are **placeholders**—replace them with your private sandbox credentials.
 
 ### Backend (`backend/.env`)
 
 ```env
 PORT=5001
 CLIENT_URL=http://localhost:5173
-MONGODB_URI=mongodb+srv://...
-JWT_SECRET=your_jwt_secret_key_here
-PAYPAL_CLIENT_ID=your_sandbox_client_id
-PAYPAL_CLIENT_SECRET=your_sandbox_client_secret
+CORS_ORIGINS=
+
+# Database & Authentication
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/milestonepay?retryWrites=true&w=majority
+JWT_SECRET=your_super_secret_jwt_key_here
+
+# PayPal Sandbox (developer.paypal.com -> Dashboard -> Apps & Credentials)
+PAYPAL_CLIENT_ID=your_paypal_sandbox_client_id
+PAYPAL_CLIENT_SECRET=your_paypal_sandbox_client_secret
 PAYPAL_ENV=sandbox
-PAYPAL_WEBHOOK_ID=your_webhook_id
+PAYPAL_WEBHOOK_ID=your_paypal_webhook_id
 
-# LangGraph.js AI Configuration (Groq)
+# LangGraph AI / Groq (console.groq.com)
 GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=llama-3.3-70b-versatile
-GROQ_VISION_MODEL=meta-llama/llama-4-scout-17b-16e-instruct
+GROQ_MODEL=openai/gpt-oss-120b
+GROQ_VISION_MODEL=qwen/qwen3.8-27b
 
-# Optional GitHub token for inspecting private freelancer repositories
+# Optional GitHub Token for inspecting private freelancer repositories
 GITHUB_TOKEN=
 ```
 
@@ -147,90 +254,71 @@ GITHUB_TOKEN=
 
 ```env
 VITE_API_URL=http://localhost:5001
-VITE_PAYPAL_CLIENT_ID=your_sandbox_client_id
+VITE_PAYPAL_CLIENT_ID=your_paypal_sandbox_client_id
 VITE_USE_MOCK_AI=false
 ```
 
-> ⚠️ **Never commit `.env` files. The `.gitignore` excludes them.**
+---
+
+## Demo Test Accounts
+
+When you run `npm run seed`, the database is preloaded with these test accounts:
+
+| Role | Email | Password | Preloaded Data |
+|---|---|---|---|
+| **Client** | `client@milestonepay.com` | `password123` | 1 active project with $300 escrow budget |
+| **Freelancer** | `freelancer@milestonepay.com` | `password123` | Assigned to active project with 3 milestones |
 
 ---
 
-## Running the Application
+## Testing & Postman Guide
 
-| Command | Location | Description |
-|---------|----------|-------------|
-| `npm run dev` | `backend/` | Start Express backend (port 5001) |
-| `npm test` | `backend/` | Run backend unit & LangGraph workflow tests |
-| `npm run dev` | `frontend/` | Start Vite frontend (port 5173) |
-| `npm test` | `frontend/` | Run frontend utility & AI client tests |
-
----
-
-## PayPal Sandbox Testing
-
-1. Start both backend and frontend
-2. Navigate to `http://localhost:5173/checkout`
-3. Click the **PayPal** button
-4. Log in with your Sandbox **Personal (buyer)** account
-5. Authorize the $10.00 test payment
-6. The backend authorizes the order and displays the **Authorization ID**
-
-### Test Milestone Captures (via API)
-
-After authorization, test captures with Postman or curl:
+### Automated Test Suites
 
 ```bash
-# Capture milestone 1 ($3)
-curl -X POST http://localhost:5001/api/paypal/capture/AUTH_ID_HERE \
-  -H "Content-Type: application/json" \
-  -d '{"amount": "3.00", "finalCapture": false}'
+# Backend unit & AI workflow tests
+cd backend && npm test
 
-# Capture final milestone ($7)
-curl -X POST http://localhost:5001/api/paypal/capture/AUTH_ID_HERE \
-  -H "Content-Type: application/json" \
-  -d '{"amount": "7.00", "finalCapture": true}'
+# Frontend utility & API client tests
+cd frontend && npm test
 ```
 
----
+### Postman API Collection
 
-## API Endpoints
+A complete, pre-configured Postman collection is included in [`docs/postman/MilestonePay_MemberB_API.postman_collection.json`](./docs/postman/MilestonePay_MemberB_API.postman_collection.json).
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/api/health` | Health check with MongoDB status |
-| `POST` | `/api/paypal/create-order` | Create authorization order |
-| `POST` | `/api/paypal/authorize/:orderId` | Authorize approved order |
-| `POST` | `/api/paypal/capture/:authorizationId` | Capture milestone (sandbox only) |
-| `POST` | `/api/paypal/void/:authorizationId` | Void authorization |
-| `GET` | `/api/paypal/order/:orderId` | Get order details |
-| `GET` | `/api/paypal/authorization/:authorizationId` | Get authorization details |
-| `POST` | `/api/paypal/webhook` | PayPal webhook receiver |
-| `POST` | `/api/ai/generate-milestones` | Preview LangGraph AI milestone breakdown from project brief |
-| `POST` | `/api/ai/projects/:projectId/generate-milestones` | Generate & persist AI milestones for an editable project |
-| `POST` | `/api/ai/milestones/:milestoneId/evaluate` | Evaluate submitted code, docs & screenshots via LangGraph |
-| `GET` | `/api/ai/milestones/:milestoneId/evaluation` | Fetch saved AI evaluation report |
-| `POST` | `/api/ai/projects/:projectId/assistant` | Query context-aware AI project & escrow assistant |
-
-See [PAYPAL_API.md](./PAYPAL_API.md) for PayPal endpoints, [BACKEND_API.md](./BACKEND_API.md) for complete application & business APIs, [FRONTEND_API.md](./FRONTEND_API.md) for frontend integration, and [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md) for LangGraph.js workflows and setup.
+1. Open **Postman** and click **Import**.
+2. Select `docs/postman/MilestonePay_MemberB_API.postman_collection.json`.
+3. Set your collection variables:
+   - `baseUrl`: `http://localhost:5001`
+   - `clientToken`: JWT token returned from `POST /api/auth/login`
 
 ---
 
-## Team
+## Documentation Index
 
-| Member | Responsibility |
-|--------|---------------|
-| **A** | Project setup, PayPal integration, webhooks ✅ |
-| **B** | MongoDB schemas, authentication, business APIs ✅ |
-| **C** | Complete frontend UI and dashboards ✅ |
-| **D** | LangGraph.js AI agents for milestone generation, deliverable evaluation & project assistance ✅ |
+Detailed documentation for every sub-system is available in the [`docs/`](./docs/) directory:
+
+- [**PayPal Sandbox Setup Guide**](./docs/PAYPAL_SETUP.md) — Step-by-step account configuration and webhook registration.
+- [**PayPal API Reference**](./docs/PAYPAL_API.md) — Endpoint specifications for orders, authorizations, and captures.
+- [**PayPal Flow & Lifecycle**](./docs/PAYPAL_FLOW.md) — Visual breakdown of authorization holds and milestone releases.
+- [**Backend API Documentation**](./docs/BACKEND_API.md) — Full endpoint reference for Auth, Projects, Milestones, and Submissions.
+- [**Frontend Architecture Guide**](./docs/FRONTEND_API.md) — Component structure, state handling, and UI workflows.
+- [**AI Architecture & LangGraph**](./docs/AI_ARCHITECTURE.md) — Deep dive into the 3 multi-agent LangGraph.js graphs.
 
 ---
 
-## Security
+## Team & Roles
 
-- PayPal Client Secret is **backend-only** (never in frontend)
-- Webhook signatures are **verified with PayPal's official API**
-- Payment amounts come from **MongoDB only** (never from request body)
-- The sandbox capture endpoint is **disabled in production**
-- All APIs have **rate limiting** (100 req/15min)
-- **Helmet** security headers on all responses
+| Member | Primary Responsibilities |
+|---|---|
+| **Member A** | Project scaffolding, PayPal SDK integration, webhook verification, escrow logic |
+| **Member B** | MongoDB schemas, JWT authentication, core business REST APIs, test suites |
+| **Member C** | Responsive React frontend, role dashboards, PayPal checkout integration, UI polish |
+| **Member D** | LangGraph.js multi-agent workflows, Groq LLM integration, vision inspector, AI prompt engineering |
+
+---
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).
