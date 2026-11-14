@@ -11,11 +11,19 @@ dist/
 build/
 
 # Logs
+logs/
 *.log
 npm-debug.log*
 
+# Test coverage
+coverage/
+
 # OS files
 .DS_Store
+Thumbs.db
 
-# Editor
+# Editor directories and files
 .vscode/
+.idea/
+*.swp
+*.swo
